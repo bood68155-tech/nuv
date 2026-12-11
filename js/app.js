@@ -25,63 +25,153 @@
 
   /* ---------- Intro loader ---------- */
 
+  // Timeline in ms at speed 1. Repeat visits in the same tab session run the
+  // same choreography faster, so the intro never gets in the way.
+  var INTRO = {
+    badgeIn: 0,      // badge lands big and snaps to size
+    letters: 260,    // N · U · V bounce up, one after another
+    dive: 1250,      // camera dives through the ring of the mark
+    shards: 1680,    // navy chevron panels cut in
+    lift: 1980,      // panels lift away, column by column
+    end: 2680
+  };
+
   function initLoader() {
     var loader = $("#loader");
-    var counter = $("#loaderCount");
-    var bar = $("#loaderBar");
-    var start = null;
-    // Long enough for the badge and wordmark to arrive, short enough that the
-    // page never feels held hostage by its own intro.
-    // Mobile devices get a shorter duration to reduce jank on slower hardware.
-    var duration = reducedMotion ? 0 : (isMobile ? 900 : 1500);
+    var stage = $("#loaderStage");
+    var badge = $("#loaderBadge");
+    var word = $("#loaderWord");
+    var shards = $("#loaderShards");
+    var done = false;
+
+    function ready() {
+      document.body.classList.add("is-ready");
+    }
 
     function finish() {
-      document.body.classList.add("is-ready");
-      if (loader) {
-        loader.classList.add("is-done");
-        window.setTimeout(function () {
-          loader.hidden = true;
-        }, isMobile ? 650 : 1150);
-      }
+      if (done) return;
+      done = true;
+      ready();
+      if (loader) loader.hidden = true;
     }
 
-    if (!loader || !counter) {
-      document.body.classList.add("is-ready");
-      return;
-    }
-
-    function paint(progress) {
-      counter.textContent = String(Math.round(progress * 100)).padStart(2, "0");
-      if (bar) bar.style.width = (progress * 100).toFixed(1) + "%";
-    }
-
-    function tick(now) {
-      if (start === null) start = now;
-      var elapsed = Math.min((now - start) / Math.max(duration, 1), 1);
-      // Decelerate towards 100 the way the counter does on a hardware boot.
-      paint(1 - Math.pow(1 - elapsed, 3));
-      if (elapsed < 1) {
-        window.requestAnimationFrame(tick);
-      } else {
-        paint(1);
-        finish();
-      }
-    }
-
-    if (duration === 0) {
-      paint(1);
+    if (!loader || !badge || !word || !shards || reducedMotion || typeof badge.animate !== "function") {
       finish();
       return;
     }
 
-    window.requestAnimationFrame(tick);
-    // Never let a stalled frame keep the page behind the loader.
-    window.setTimeout(function () {
-      if (!loader.classList.contains("is-done")) {
-        paint(1);
-        finish();
-      }
-    }, 3200);
+    var seen = false;
+    try {
+      seen = window.sessionStorage.getItem("nuv-intro") === "1";
+      window.sessionStorage.setItem("nuv-intro", "1");
+    } catch (e) { /* storage can be blocked; play the full intro */ }
+
+    var k = seen ? 0.55 : (isMobile ? 0.85 : 1);
+    function t(ms) { return Math.round(ms * k); }
+
+    var started = false;
+    function begin() {
+      if (started) return;
+      started = true;
+      play();
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(begin, begin);
+      window.setTimeout(begin, 400);
+    } else {
+      begin();
+    }
+    // Never let a stalled tab keep the page behind the intro.
+    window.setTimeout(finish, 6000);
+
+    function play() {
+      var letters = $$("span, sup", word);
+      var columns = $$("i", shards);
+      var vw = window.innerWidth;
+      var vh = window.innerHeight;
+
+      // Where things sit once the word has arrived (the stage is centred).
+      var b = badge.getBoundingClientRect();
+      var originX = b.left + b.width * 0.544;
+      var originY = b.top + b.height * 0.633;
+      // While the word is still empty the badge sits alone in the middle.
+      var startShift = vw / 2 - (b.left + b.width / 2);
+
+      // Scale that lets the ring's inner hole (about 23% of the badge) cover
+      // the whole viewport, aimed at the screen centre.
+      var dive = Math.hypot(vw, vh) / (b.width * 0.46) * 1.15;
+      var diveX = vw / 2 - originX;
+      var diveY = vh / 2 - originY;
+
+      var snap = "cubic-bezier(0.34, 1.56, 0.64, 1)";   // overshoot, like a bounce
+      var easeIn = "cubic-bezier(0.7, 0, 0.84, 0)";
+      var easeOut = "cubic-bezier(0.22, 1, 0.36, 1)";
+      var easeIO = "cubic-bezier(0.83, 0, 0.17, 1)";
+
+      // 1. Badge: lands at 2.6×, snaps down while sliding left to make room.
+      badge.animate([
+        { opacity: 0, transform: "translate(" + startShift + "px, 0) scale(2.6)", easing: "linear" },
+        { opacity: 1, transform: "translate(" + startShift + "px, 0) scale(2.6)", offset: 0.14, easing: snap },
+        { opacity: 1, transform: "translate(" + startShift + "px, 0) scale(1)", offset: 0.5, easing: easeOut },
+        { opacity: 1, transform: "translate(0, 0) scale(1)" }
+      ], { duration: t(760), delay: t(INTRO.badgeIn), fill: "both" });
+
+      // The word travels with the badge, so each letter lands right beside it
+      // and the whole lockup settles into the centre together.
+      word.animate([
+        { transform: "translateX(" + startShift + "px)", easing: "linear" },
+        { transform: "translateX(" + startShift + "px)", offset: 0.5, easing: easeOut },
+        { transform: "translateX(0)" }
+      ], { duration: t(760), delay: t(INTRO.badgeIn), fill: "both" });
+
+      // 2. Letters pop up from below with a little overshoot and a wave.
+      letters.forEach(function (el, i) {
+        el.animate([
+          { opacity: 0, transform: "translateY(60%) scale(0.5)" },
+          { opacity: 1, transform: "translateY(-14%) scale(1.06)", offset: 0.55 },
+          { opacity: 1, transform: "translateY(4%) scale(0.98)", offset: 0.8 },
+          { opacity: 1, transform: "none" }
+        ], { duration: t(520), delay: t(INTRO.letters + i * 85), easing: "ease-out", fill: "both" });
+      });
+
+      // 3. The dive: the word is pushed aside, the badge rushes at the camera.
+      word.animate([
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translateX(18vw) scale(1.4)" }
+      ], { duration: t(320), delay: t(INTRO.dive + 40), easing: easeIn, fill: "forwards" });
+
+      badge.animate([
+        { transform: "translate(0, 0) scale(1)" },
+        { transform: "translate(0, 0) scale(1.18)", offset: 0.22 },
+        { transform: "translate(" + diveX + "px, " + diveY + "px) scale(" + dive + ")" }
+      ], { duration: t(INTRO.shards - INTRO.dive), delay: t(INTRO.dive), easing: easeIn, fill: "forwards" });
+
+      // 4. Hard cut to the chevron panels (the screen is solid navy by now).
+      stage.animate([{ visibility: "visible" }, { visibility: "hidden" }],
+        { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
+      shards.animate([{ visibility: "hidden" }, { visibility: "visible" }],
+        { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
+      loader.animate([{ backgroundColor: "#e9ebf0" }, { backgroundColor: "rgba(233, 235, 240, 0)" }],
+        { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
+
+      columns.forEach(function (col, i) {
+        var chevron = col.firstElementChild;
+        if (chevron) {
+          chevron.animate([
+            { transform: "translateX(-105%)" },
+            { transform: "translateX(0)" }
+          ], { duration: t(380), delay: t(INTRO.shards + i * 45), easing: easeOut, fill: "both" });
+        }
+        col.animate([
+          { transform: "translateY(0)" },
+          { transform: "translateY(-102%)" }
+        ], { duration: t(620), delay: t(INTRO.lift + i * 60), easing: easeIO, fill: "both" });
+      });
+
+      // Hand the page over while the last panels are still lifting.
+      window.setTimeout(ready, t(INTRO.lift + 140));
+      window.setTimeout(finish, t(INTRO.end));
+    }
   }
 
   /* ---------- Scroll bar + nav state ---------- */

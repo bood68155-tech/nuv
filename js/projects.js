@@ -336,7 +336,7 @@
 
   /* ---------- Site rendering ---------- */
 
-  function projectMarkup(project, total) {
+  function projectMarkup(project, total, index) {
     var title = escapeHtml(project.title);
     var meta = escapeHtml(project.meta);
     var count = pad(total);
@@ -354,7 +354,7 @@
       '    <span class="work-media-tag mono">' + meta + "</span>",
       "  </button>",
       '  <div class="work-body">',
-      '    <p class="work-index mono"><span>SS</span><span>/ ' + count + "</span></p>",
+      '    <p class="work-index mono"><span>' + pad((index || 0) + 1) + '</span><span>/ ' + count + "</span></p>",
       "    <h3>" + title + "</h3>",
       '    <p class="work-desc">' + escapeHtml(project.desc) + "</p>",
       '    <p class="work-result"><b>' + escapeHtml(project.result) + "</b><span>" + escapeHtml(project.resultNote) + "</span></p>",
@@ -378,7 +378,7 @@
     if (!container) return projects;
 
     container.innerHTML = projects
-      .map(function (project) { return projectMarkup(project, projects.length); })
+      .map(function (project, i) { return projectMarkup(project, projects.length, i); })
       .join("\n");
     renderCounters(projects.length);
 

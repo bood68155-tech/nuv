@@ -45,15 +45,15 @@
   <div class="grain" aria-hidden="true"></div>
 
   <div class="loader" id="loader" aria-hidden="true">
-    <div class="loader-stage">
-      <span class="loader-badge">
+    <div class="loader-stage" id="loaderStage">
+      <span class="loader-badge" id="loaderBadge">
         <img src="assets/logo-mark.png" alt="" width="66" height="66" fetchpriority="high">
       </span>
-      <span class="loader-brand"><span>NUV<sup>®</sup></span></span>
-      <p class="loader-note">Brand · Web · 3D</p>
+      <span class="loader-word" id="loaderWord"><span>N</span><span>U</span><span>V</span><sup>®</sup></span>
     </div>
-    <span class="loader-count" id="loaderCount">00</span>
-    <div class="loader-bar" aria-hidden="true"><i id="loaderBar"></i></div>
+    <div class="loader-shards" id="loaderShards">
+      <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+    </div>
   </div>
 
   <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-label"></span></div>
@@ -330,7 +330,7 @@
             <span class="work-media-tag mono">Brand &amp; website — 2026</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>01</span><span>/ 06</span></p>
             <h3>Meridian Arquitectos</h3>
             <p class="work-desc">Brand refresh and website for a practice with a decade of crafting high-end homes for Australian families.</p>
             <p class="work-result"><b>+21%</b><span>Increase in conversions with projects starting from $2M+</span></p>
@@ -351,7 +351,7 @@
             <span class="work-media-tag mono">E-commerce — 2025</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>02</span><span>/ 06</span></p>
             <h3>Northwind Supply</h3>
             <p class="work-desc">A storefront and identity system for an outdoor brand that needed its site to feel like the field it was made for.</p>
             <p class="work-result"><b>3.1×</b><span>Return on ad spend in the first quarter after launch</span></p>
@@ -372,7 +372,7 @@
             <span class="work-media-tag mono">Visual identity — 2024</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>03</span><span>/ 06</span></p>
             <h3>Forme Studio</h3>
             <p class="work-desc">Visual identity and art direction for a furniture studio that makes quiet, considered objects.</p>
             <p class="work-result"><b>$180K</b><span>In new work within 30 days of launch</span></p>
@@ -393,7 +393,7 @@
             <span class="work-media-tag mono">Product &amp; web — 2026</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>04</span><span>/ 06</span></p>
             <h3>Atlas Pay</h3>
             <p class="work-desc">A payments platform rebuilt around clarity, from the marketing site to the dashboard finance teams live in.</p>
             <p class="work-result"><b>−42%</b><span>Time spent reconciling transactions each month</span></p>
@@ -414,7 +414,7 @@
             <span class="work-media-tag mono">E-commerce &amp; identity — 2024</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>05</span><span>/ 06</span></p>
             <h3>Véra Skin</h3>
             <p class="work-desc">A first online store for a botanical skincare label, built to make repeat buying feel effortless.</p>
             <p class="work-result"><b>+64%</b><span>Repeat purchase rate after the redesign</span></p>
@@ -435,7 +435,7 @@
             <span class="work-media-tag mono">Editorial identity — 2026</span>
           </button>
           <div class="work-body">
-            <p class="work-index mono"><span>SS</span><span>/ 06</span></p>
+            <p class="work-index mono"><span>06</span><span>/ 06</span></p>
             <h3>Alma Journal</h3>
             <p class="work-desc">A printed and digital identity for a journal about the quiet architecture of belonging.</p>
             <p class="work-result"><b>12K</b><span>Paying subscribers in the first six months</span></p>
