@@ -25,9 +25,9 @@
       image: "assets/works/meridian.svg",
       alt: "Meridian Arquitectos website design",
       desc: "Brand refresh and website for a practice with a decade of crafting high-end homes for Australian families.",
-      longDesc: "A digital home for a Lisbon architecture practice: restrained typography, immersive project galleries and a CMS the studio actually enjoys using.",
+      longDesc: "A digital home for an architecture practice building high-end family homes: restrained typography, immersive project galleries and a CMS the studio actually enjoys using.",
       result: "+21%",
-      resultNote: "Increase in conversions with projects starting from $2M+"
+      resultNote: "More enquiries converting into $2M+ home commissions"
     },
     {
       id: "northwind-supply",
