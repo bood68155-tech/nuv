@@ -25,15 +25,15 @@
 
   /* ---------- Intro loader ---------- */
 
-  // Timeline in ms at speed 1. Repeat visits in the same tab session run the
-  // same choreography faster, so the intro never gets in the way.
+  // Timeline in ms. Same calm pace on every visit and every device.
   var INTRO = {
     badgeIn: 0,      // badge lands big and snaps to size
-    letters: 420,    // N · U · V bounce up, one after another
-    dive: 1900,      // camera dives through the ring of the mark
-    shards: 2550,    // navy chevron panels cut in
-    lift: 3000,      // panels lift away, column by column
-    end: 4000
+    letters: 450,    // N · U · V bounce up, one after another
+    dive: 2100,      // camera dives through the ring of the mark
+    shards: 2750,    // navy chevron pattern cuts in
+    pan: 2750,       // the pattern slides sideways across the screen
+    cut: 4300,       // then cuts away to the page
+    end: 4550
   };
 
   function initLoader() {
@@ -60,14 +60,7 @@
       return;
     }
 
-    var seen = false;
-    try {
-      seen = window.sessionStorage.getItem("nuv-intro") === "1";
-      window.sessionStorage.setItem("nuv-intro", "1");
-    } catch (e) { /* storage can be blocked; play the full intro */ }
-
-    var k = seen ? 0.6 : (isMobile ? 0.9 : 1);
-    function t(ms) { return Math.round(ms * k); }
+    function t(ms) { return Math.round(ms); }
 
     var started = false;
     function begin() {
@@ -131,7 +124,7 @@
           { opacity: 1, transform: "translateY(-14%) scale(1.06)", offset: 0.55 },
           { opacity: 1, transform: "translateY(4%) scale(0.98)", offset: 0.8 },
           { opacity: 1, transform: "none" }
-        ], { duration: t(760), delay: t(INTRO.letters + i * 130), easing: "ease-out", fill: "both" });
+        ], { duration: t(800), delay: t(INTRO.letters + i * 140), easing: "ease-out", fill: "both" });
       });
 
       // 3. The dive: the word is pushed aside, the badge rushes at the camera.
@@ -146,7 +139,7 @@
         { transform: "translate(" + diveX + "px, " + diveY + "px) scale(" + dive + ")" }
       ], { duration: t(INTRO.shards - INTRO.dive), delay: t(INTRO.dive), easing: easeIn, fill: "forwards" });
 
-      // 4. Hard cut to the chevron panels (the screen is solid navy by now).
+      // 4. Hard cut to the chevron pattern (the screen is solid navy by now).
       stage.animate([{ visibility: "visible" }, { visibility: "hidden" }],
         { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
       shards.animate([{ visibility: "hidden" }, { visibility: "visible" }],
@@ -154,22 +147,29 @@
       loader.animate([{ backgroundColor: "#e9ebf0" }, { backgroundColor: "rgba(233, 235, 240, 0)" }],
         { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
 
+      // The chevrons snap into their panels one after another...
       columns.forEach(function (col, i) {
         var chevron = col.firstElementChild;
         if (chevron) {
           chevron.animate([
             { transform: "translateX(-105%)" },
             { transform: "translateX(0)" }
-          ], { duration: t(560), delay: t(INTRO.shards + i * 70), easing: easeOut, fill: "both" });
+          ], { duration: t(520), delay: t(INTRO.shards + (i % 5) * 60), easing: easeOut, fill: "both" });
         }
-        col.animate([
-          { transform: "translateY(0)" },
-          { transform: "translateY(-102%)" }
-        ], { duration: t(900), delay: t(INTRO.lift + i * 90), easing: easeIO, fill: "both" });
       });
 
-      // Hand the page over while the last panels are still lifting.
-      window.setTimeout(ready, t(INTRO.lift + 220));
+      // ...while the whole pattern slides sideways across the screen, the way
+      // the reference film pans across its mark before cutting to the next shot.
+      shards.animate([
+        { transform: "translateX(0)" },
+        { transform: "translateX(-50%)" }
+      ], { duration: t(INTRO.cut - INTRO.pan + 150), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
+
+      // 5. Cut to the page.
+      loader.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: t(INTRO.end - INTRO.cut), delay: t(INTRO.cut), easing: "ease-out", fill: "forwards" });
+
+      window.setTimeout(ready, t(INTRO.cut - 150));
       window.setTimeout(finish, t(INTRO.end));
     }
   }
