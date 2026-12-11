@@ -2926,3 +2926,24 @@ dialog.modal[open] .project-shell {
     font-size: 10px;
   }
 }
+
+.featured-demo-login {
+  display: flex;
+  gap: 0.6rem 1.6rem;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.featured-demo-login div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.featured-demo-login dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  color: var(--ink);
+  user-select: all;
+}
