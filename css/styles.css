@@ -473,9 +473,13 @@ ul, ol {
 
 .loader-shards {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 200%; /* two screens of pattern, so it can pan sideways */
   display: flex;
   visibility: hidden;
+  will-change: transform;
 }
 
 .loader-shards > i {
@@ -487,10 +491,10 @@ ul, ol {
   will-change: transform;
 }
 
-.loader-shards > i:nth-child(2) { background: #061631; }
-.loader-shards > i:nth-child(3) { background: var(--navy-2); }
-.loader-shards > i:nth-child(4) { background: #061631; }
-.loader-shards > i:nth-child(5) { background: var(--navy); }
+.loader-shards > i:nth-child(5n + 2) { background: #061631; }
+.loader-shards > i:nth-child(5n + 3) { background: var(--navy-2); }
+.loader-shards > i:nth-child(5n + 4) { background: #061631; }
+.loader-shards > i:nth-child(5n + 5) { background: var(--navy); }
 
 /* A right-pointing chevron in each column, one shade off its panel. */
 .loader-shards b {
@@ -501,14 +505,10 @@ ul, ol {
   will-change: transform;
 }
 
-.loader-shards > i:nth-child(2) b { background: var(--navy); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-.loader-shards > i:nth-child(3) b { background: #163a68; clip-path: polygon(0 30%, 100% 50%, 0 70%); }
-.loader-shards > i:nth-child(4) b { background: #1d4477; clip-path: polygon(0 8%, 100% 50%, 0 92%); }
-.loader-shards > i:nth-child(5) b { background: #061631; clip-path: polygon(0 22%, 100% 50%, 0 78%); }
-
-@media (max-width: 700px) {
-  .loader-shards > i:nth-child(n + 4) { display: none; }
-}
+.loader-shards > i:nth-child(5n + 2) b { background: var(--navy); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.loader-shards > i:nth-child(5n + 3) b { background: #163a68; clip-path: polygon(0 30%, 100% 50%, 0 70%); }
+.loader-shards > i:nth-child(5n + 4) b { background: #1d4477; clip-path: polygon(0 8%, 100% 50%, 0 92%); }
+.loader-shards > i:nth-child(5n + 5) b { background: #061631; clip-path: polygon(0 22%, 100% 50%, 0 78%); }
 
 @media (prefers-reduced-motion: reduce) {
   .loader { display: none !important; }
