@@ -399,59 +399,46 @@ ul, ol {
 
 /* ---------- Intro loader ---------- */
 
-/* The intro: the badge settles out of a soft blur, the wordmark rises out of
-   its mask, then the panel lifts away and hands the page to the hero. The
-   progress rail along the bottom edge is driven by the counter in app.js. */
+/* The intro, choreographed in app.js with the Web Animations API:
+   1. the badge lands big and snaps down to size,
+   2. N · U · V bounce up one after another beside it,
+   3. the camera dives through the ring of the mark until it fills the screen,
+   4. navy chevron panels slide across, then lift away column by column
+      to hand the page to the hero. */
 
 .loader {
   position: fixed;
   inset: 0;
   z-index: 250;
   background: var(--paper);
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  transition: transform 0.8s var(--ease-io), opacity 0.5s ease;
-  will-change: transform;
-}
-
-.loader.is-done {
-  transform: translateY(-101%);
-  opacity: 0.98;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .loader-stage {
-  display: grid;
-  justify-items: center;
-  gap: clamp(0.9rem, 1.6vw, 1.5rem);
-  transition: transform 0.5s var(--ease), opacity 0.35s ease;
-}
-
-.loader.is-done .loader-stage {
-  transform: translateY(-20px);
-  opacity: 0;
-}
-
-@media (max-width: 700px) {
-  .loader { transition-duration: 0.55s; }
-  .loader-stage { transition-duration: 0.35s; }
-  .loader-badge { animation-duration: 0.6s; }
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.7rem, 1.4vw, 1.1rem);
 }
 
 .loader-badge {
+  position: relative;
+  z-index: 2;
+  flex: none;
   display: grid;
   place-items: center;
-  width: clamp(52px, 6vw, 66px);
-  height: clamp(52px, 6vw, 66px);
+  width: clamp(56px, 6.4vw, 78px);
+  height: clamp(56px, 6.4vw, 78px);
   border-radius: 50%;
   overflow: clip;
   background: #082245;
-  box-shadow: 0 22px 44px -26px rgba(9, 33, 69, 0.75);
-  animation: loaderBadgeIn 0.8s var(--ease) both;
-}
-
-@media (max-width: 700px) {
-  .loader-badge { animation-duration: 0.6s; }
+  /* The dive aims at the empty centre of the ring in logo-mark.png. */
+  transform-origin: 54.4% 63.3%;
+  will-change: transform;
+  opacity: 0;
 }
 
 .loader-badge img {
@@ -460,105 +447,71 @@ ul, ol {
   object-fit: contain;
 }
 
-.loader-brand {
-  display: block;
-  overflow: clip;
-  padding-bottom: 0.04em;
-}
-
-.loader-brand > span {
-  display: block;
+.loader-word {
+  display: flex;
+  align-items: flex-start;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 6.4vw, 5rem);
-  line-height: 0.9;
+  font-size: clamp(3rem, 7.6vw, 6.2rem);
+  line-height: 0.86;
   letter-spacing: -0.05em;
-  animation: loaderRise 0.8s var(--ease) 0.1s both;
+  color: var(--ink);
+  overflow: visible;
 }
 
-.loader-brand sup {
-  font-size: 0.16em;
-  vertical-align: super;
+.loader-word > span,
+.loader-word > sup {
+  display: inline-block;
+  opacity: 0;
+  will-change: transform;
+}
+
+.loader-word > sup {
+  font-size: 0.18em;
   letter-spacing: 0;
+  margin: 0.25em 0 0 0.35em;
 }
 
-.loader-note {
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--muted);
-  animation: loaderFade 0.6s ease 0.35s both;
-}
-
-.loader-count {
+.loader-shards {
   position: absolute;
-  right: var(--pad);
-  bottom: calc(var(--pad) + 8px);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: var(--muted);
-  animation: loaderFade 0.55s ease 0.2s both;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
 }
 
-.loader-bar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--line-soft);
-}
-
-.loader-bar i {
-  display: block;
-  width: 0;
-  height: 100%;
+.loader-shards > i {
+  position: relative;
+  flex: 1 1 0;
+  margin-right: -1px; /* no hairline seams between columns */
+  overflow: hidden;
   background: var(--navy);
-  transition: width 0.16s linear;
+  will-change: transform;
 }
 
-@keyframes loaderBadgeIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.84);
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-    filter: blur(0);
-  }
+.loader-shards > i:nth-child(2) { background: #061631; }
+.loader-shards > i:nth-child(3) { background: var(--navy-2); }
+.loader-shards > i:nth-child(4) { background: #061631; }
+.loader-shards > i:nth-child(5) { background: var(--navy); }
+
+/* A right-pointing chevron in each column, one shade off its panel. */
+.loader-shards b {
+  position: absolute;
+  inset: 0;
+  background: #1d4477;
+  clip-path: polygon(0 18%, 100% 50%, 0 82%);
+  will-change: transform;
 }
 
-@keyframes loaderRise {
-  from { transform: translateY(112%); }
-  to { transform: none; }
-}
+.loader-shards > i:nth-child(2) b { background: var(--navy); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.loader-shards > i:nth-child(3) b { background: #163a68; clip-path: polygon(0 30%, 100% 50%, 0 70%); }
+.loader-shards > i:nth-child(4) b { background: #1d4477; clip-path: polygon(0 8%, 100% 50%, 0 92%); }
+.loader-shards > i:nth-child(5) b { background: #061631; clip-path: polygon(0 22%, 100% 50%, 0 78%); }
 
-@keyframes loaderFade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+@media (max-width: 700px) {
+  .loader-shards > i:nth-child(n + 4) { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-badge,
-  .loader-brand > span,
-  .loader-note,
-  .loader-count {
-    animation: none !important;
-    transform: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-  }
-  .loader { transition-duration: 0.001ms !important; }
-  .loader-stage { transition-duration: 0.001ms !important; }
+  .loader { display: none !important; }
 }
 
 /* ---------- Cursor ---------- */
