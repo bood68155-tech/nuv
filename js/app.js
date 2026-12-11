@@ -29,11 +29,11 @@
   // same choreography faster, so the intro never gets in the way.
   var INTRO = {
     badgeIn: 0,      // badge lands big and snaps to size
-    letters: 260,    // N · U · V bounce up, one after another
-    dive: 1250,      // camera dives through the ring of the mark
-    shards: 1680,    // navy chevron panels cut in
-    lift: 1980,      // panels lift away, column by column
-    end: 2680
+    letters: 420,    // N · U · V bounce up, one after another
+    dive: 1900,      // camera dives through the ring of the mark
+    shards: 2550,    // navy chevron panels cut in
+    lift: 3000,      // panels lift away, column by column
+    end: 4000
   };
 
   function initLoader() {
@@ -66,7 +66,7 @@
       window.sessionStorage.setItem("nuv-intro", "1");
     } catch (e) { /* storage can be blocked; play the full intro */ }
 
-    var k = seen ? 0.55 : (isMobile ? 0.85 : 1);
+    var k = seen ? 0.6 : (isMobile ? 0.9 : 1);
     function t(ms) { return Math.round(ms * k); }
 
     var started = false;
@@ -82,7 +82,7 @@
       begin();
     }
     // Never let a stalled tab keep the page behind the intro.
-    window.setTimeout(finish, 6000);
+    window.setTimeout(finish, 8000);
 
     function play() {
       var letters = $$("span, sup", word);
@@ -114,7 +114,7 @@
         { opacity: 1, transform: "translate(" + startShift + "px, 0) scale(2.6)", offset: 0.14, easing: snap },
         { opacity: 1, transform: "translate(" + startShift + "px, 0) scale(1)", offset: 0.5, easing: easeOut },
         { opacity: 1, transform: "translate(0, 0) scale(1)" }
-      ], { duration: t(760), delay: t(INTRO.badgeIn), fill: "both" });
+      ], { duration: t(1100), delay: t(INTRO.badgeIn), fill: "both" });
 
       // The word travels with the badge, so each letter lands right beside it
       // and the whole lockup settles into the centre together.
@@ -122,7 +122,7 @@
         { transform: "translateX(" + startShift + "px)", easing: "linear" },
         { transform: "translateX(" + startShift + "px)", offset: 0.5, easing: easeOut },
         { transform: "translateX(0)" }
-      ], { duration: t(760), delay: t(INTRO.badgeIn), fill: "both" });
+      ], { duration: t(1100), delay: t(INTRO.badgeIn), fill: "both" });
 
       // 2. Letters pop up from below with a little overshoot and a wave.
       letters.forEach(function (el, i) {
@@ -131,14 +131,14 @@
           { opacity: 1, transform: "translateY(-14%) scale(1.06)", offset: 0.55 },
           { opacity: 1, transform: "translateY(4%) scale(0.98)", offset: 0.8 },
           { opacity: 1, transform: "none" }
-        ], { duration: t(520), delay: t(INTRO.letters + i * 85), easing: "ease-out", fill: "both" });
+        ], { duration: t(760), delay: t(INTRO.letters + i * 130), easing: "ease-out", fill: "both" });
       });
 
       // 3. The dive: the word is pushed aside, the badge rushes at the camera.
       word.animate([
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "translateX(18vw) scale(1.4)" }
-      ], { duration: t(320), delay: t(INTRO.dive + 40), easing: easeIn, fill: "forwards" });
+      ], { duration: t(480), delay: t(INTRO.dive + 60), easing: easeIn, fill: "forwards" });
 
       badge.animate([
         { transform: "translate(0, 0) scale(1)" },
@@ -160,16 +160,16 @@
           chevron.animate([
             { transform: "translateX(-105%)" },
             { transform: "translateX(0)" }
-          ], { duration: t(380), delay: t(INTRO.shards + i * 45), easing: easeOut, fill: "both" });
+          ], { duration: t(560), delay: t(INTRO.shards + i * 70), easing: easeOut, fill: "both" });
         }
         col.animate([
           { transform: "translateY(0)" },
           { transform: "translateY(-102%)" }
-        ], { duration: t(620), delay: t(INTRO.lift + i * 60), easing: easeIO, fill: "both" });
+        ], { duration: t(900), delay: t(INTRO.lift + i * 90), easing: easeIO, fill: "both" });
       });
 
       // Hand the page over while the last panels are still lifting.
-      window.setTimeout(ready, t(INTRO.lift + 140));
+      window.setTimeout(ready, t(INTRO.lift + 220));
       window.setTimeout(finish, t(INTRO.end));
     }
   }
