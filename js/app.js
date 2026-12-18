@@ -32,9 +32,11 @@
     dive: 2100,      // camera dives through the ring of the mark
     shards: 2750,    // navy chevron pattern cuts in
     pan: 2750,       // the pattern slides sideways across the screen
-    cut: 4300,       // then cuts away to the page
-    end: 4550
+    lift: 3950,      // then the panels lift away, one after another
+    end: 4950        // the last panel is gone; the page is fully revealed
   };
+
+  var LIFT = { duration: 650, stagger: 75 };
 
   function initLoader() {
     var loader = $("#loader");
@@ -160,16 +162,31 @@
 
       // ...while the whole pattern slides sideways across the screen, the way
       // the reference film pans across its mark before cutting to the next shot.
+      // It settles just as the panels start to lift.
       shards.animate([
         { transform: "translateX(0)" },
         { transform: "translateX(-50%)" }
-      ], { duration: t(INTRO.cut - INTRO.pan + 150), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
+      ], { duration: t(INTRO.lift - INTRO.pan + 80), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
 
-      // 5. Cut to the page.
-      loader.animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration: t(INTRO.end - INTRO.cut), delay: t(INTRO.cut), easing: "ease-out", fill: "forwards" });
+      // 5. Hand-off: the panels on screen (the second half of the pattern
+      // after the pan) lift away left to right, uncovering the page beneath.
+      var lift = "cubic-bezier(0.76, 0, 0.24, 1)";
+      var half = columns.length / 2;
+      columns.forEach(function (col, i) {
+        var order = i >= half ? i - half : i;
+        col.animate([
+          { transform: "translateY(0)" },
+          { transform: "translateY(-101%)" }
+        ], {
+          duration: t(LIFT.duration),
+          delay: t(INTRO.lift + order * LIFT.stagger),
+          easing: lift,
+          fill: "forwards"
+        });
+      });
 
-      window.setTimeout(ready, t(INTRO.cut - 150));
+      // The hero starts its own entrance as the first panel clears.
+      window.setTimeout(ready, t(INTRO.lift + 120));
       window.setTimeout(finish, t(INTRO.end));
     }
   }

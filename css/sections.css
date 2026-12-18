@@ -394,6 +394,11 @@ img.avatar {
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 
+/* ...and so does a build that follows a demo-login strip. */
+.featured-demo + .featured-card {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
 /* ---------- Services: live client platform ---------- */
 
 .services-live {
