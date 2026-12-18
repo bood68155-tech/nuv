@@ -29,7 +29,8 @@
   var INTRO = {
     badgeIn: 0,      // badge lands big and snaps to size
     letters: 450,    // N · U · V bounce up, one after another
-    dive: 2100,      // camera dives through the ring of the mark
+    dive: 1950,      // camera dives through the ring of the mark
+    through: 2620,   // ...and is all the way through: the screen is solid navy
     shards: 2750,    // navy chevron pattern cuts in
     pan: 2750,       // the pattern slides sideways across the screen
     lift: 3950,      // then the panels lift away, one after another
@@ -133,13 +134,44 @@
       word.animate([
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "translateX(18vw) scale(1.4)" }
-      ], { duration: t(480), delay: t(INTRO.dive + 60), easing: easeIn, fill: "forwards" });
+      ], { duration: t(520), delay: t(INTRO.dive + 40), easing: easeIn, fill: "forwards" });
 
-      badge.animate([
-        { transform: "translate(0, 0) scale(1)" },
-        { transform: "translate(0, 0) scale(1.18)", offset: 0.22 },
-        { transform: "translate(" + diveX + "px, " + diveY + "px) scale(" + dive + ")" }
-      ], { duration: t(INTRO.shards - INTRO.dive), delay: t(INTRO.dive), easing: easeIn, fill: "forwards" });
+      // A camera zoom reads as smooth when the scale grows geometrically
+      // (every frame enlarges by the same ratio), so the dive is built from
+      // exponential keyframes instead of one linear stretch from 1× to ~60×,
+      // which would look still for most of the move and then jump.
+      var diveFrames = [{ transform: "translate(0, 0) scale(1)", offset: 0 },
+        { transform: "translate(0, 0) scale(1.12)", offset: 0.16 }];
+      var steps = 14;
+      for (var k = 1; k <= steps; k += 1) {
+        var p = k / steps;
+        var eased = Math.pow(p, 1.35);              // gentle acceleration
+        var scale = 1.12 * Math.pow(dive / 1.12, eased);
+        var follow = (scale - 1.12) / (dive - 1.12); // aim drifts to centre as we close in
+        diveFrames.push({
+          transform: "translate(" + (diveX * follow).toFixed(2) + "px, " + (diveY * follow).toFixed(2) + "px) scale(" + scale.toFixed(4) + ")",
+          offset: 0.16 + 0.84 * p
+        });
+      }
+      badge.animate(diveFrames, {
+        duration: t(INTRO.through - INTRO.dive),
+        delay: t(INTRO.dive),
+        easing: "linear",
+        fill: "forwards"
+      });
+
+      // Through the ring: the last of the artwork melts into the badge's own
+      // navy, so the screen holds on solid colour before the pattern cuts in
+      // (no half-finished ring flashing past at the cut).
+      var mark = badge.querySelector("img");
+      if (mark) {
+        mark.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: t(200),
+          delay: t(INTRO.through - 140),
+          easing: "ease-out",
+          fill: "forwards"
+        });
+      }
 
       // 4. Hard cut to the chevron pattern (the screen is solid navy by now).
       stage.animate([{ visibility: "visible" }, { visibility: "hidden" }],
