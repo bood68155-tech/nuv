@@ -133,14 +133,29 @@
         { opacity: 0, transform: "translateX(18vw) scale(1.4)" }
       ], { duration: t(480), delay: t(INTRO.dive + 60), easing: easeIn, fill: "forwards" });
 
+      // The zoom stops at a size the browser can still draw smoothly. Scaling
+      // the badge all the way to full screen (40-50x) froze the screen on plain
+      // navy on real devices, and the chevrons and panels never showed. The
+      // last stretch of navy comes from the loader itself, which floods to the
+      // badge colour as the ring rushes past the camera.
+      var diveScale = Math.min(dive, 9);
+      var diveShare = (diveScale - 1) / (dive - 1);
       badge.animate([
         { transform: "translate(0, 0) scale(1)" },
         { transform: "translate(0, 0) scale(1.18)", offset: 0.22 },
-        { transform: "translate(" + diveX + "px, " + diveY + "px) scale(" + dive + ")" }
+        { transform: "translate(" + diveX * diveShare + "px, " + diveY * diveShare + "px) scale(" + diveScale + ")" }
       ], { duration: t(INTRO.shards - INTRO.dive), delay: t(INTRO.dive), easing: easeIn, fill: "forwards" });
+      loader.animate([{ backgroundColor: "#e9ebf0" }, { backgroundColor: "#082245" }], {
+        duration: t((INTRO.shards - INTRO.dive) * 0.3),
+        delay: t(INTRO.dive + (INTRO.shards - INTRO.dive) * 0.68),
+        easing: "ease-in",
+        fill: "forwards"
+      });
 
       // 4. Hard cut to the chevron pattern (the screen is solid navy by now).
-      stage.animate([{ visibility: "visible" }, { visibility: "hidden" }],
+      // Opacity, not visibility: Chrome keeps a finished visibility animation
+      // at "visible", which left the badge sitting on top of the panels.
+      stage.animate([{ opacity: 1 }, { opacity: 0 }],
         { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
       shards.animate([{ visibility: "hidden" }, { visibility: "visible" }],
         { duration: 1, delay: t(INTRO.shards), fill: "forwards" });
