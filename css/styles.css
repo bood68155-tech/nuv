@@ -402,10 +402,9 @@ ul, ol {
 /* The intro, choreographed in app.js with the Web Animations API:
    1. the badge lands big and snaps down to size,
    2. N · U · V bounce up one after another beside it,
-   3. the camera dives through the ring of the mark (an exponential zoom),
-      the artwork melts into navy and the screen holds on solid colour,
-   4. navy chevron panels cut in and slide across, then lift away column by
-      column to hand the page to the hero. */
+   3. the camera dives through the ring of the mark until it fills the screen,
+   4. navy chevron panels slide across the screen, then the intro cuts to the
+      page and the hero title rises in. */
 
 .loader {
   position: fixed;

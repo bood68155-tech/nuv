@@ -29,15 +29,12 @@
   var INTRO = {
     badgeIn: 0,      // badge lands big and snaps to size
     letters: 450,    // N · U · V bounce up, one after another
-    dive: 1950,      // camera dives through the ring of the mark
-    through: 2620,   // ...and is all the way through: the screen is solid navy
+    dive: 2100,      // camera dives through the ring of the mark
     shards: 2750,    // navy chevron pattern cuts in
     pan: 2750,       // the pattern slides sideways across the screen
-    lift: 3950,      // then the panels lift away, one after another
-    end: 4950        // the last panel is gone; the page is fully revealed
+    cut: 4300,       // then cuts away to the page
+    end: 4550
   };
-
-  var LIFT = { duration: 650, stagger: 75 };
 
   function initLoader() {
     var loader = $("#loader");
@@ -134,44 +131,13 @@
       word.animate([
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "translateX(18vw) scale(1.4)" }
-      ], { duration: t(520), delay: t(INTRO.dive + 40), easing: easeIn, fill: "forwards" });
+      ], { duration: t(480), delay: t(INTRO.dive + 60), easing: easeIn, fill: "forwards" });
 
-      // A camera zoom reads as smooth when the scale grows geometrically
-      // (every frame enlarges by the same ratio), so the dive is built from
-      // exponential keyframes instead of one linear stretch from 1× to ~60×,
-      // which would look still for most of the move and then jump.
-      var diveFrames = [{ transform: "translate(0, 0) scale(1)", offset: 0 },
-        { transform: "translate(0, 0) scale(1.12)", offset: 0.16 }];
-      var steps = 14;
-      for (var k = 1; k <= steps; k += 1) {
-        var p = k / steps;
-        var eased = Math.pow(p, 1.35);              // gentle acceleration
-        var scale = 1.12 * Math.pow(dive / 1.12, eased);
-        var follow = (scale - 1.12) / (dive - 1.12); // aim drifts to centre as we close in
-        diveFrames.push({
-          transform: "translate(" + (diveX * follow).toFixed(2) + "px, " + (diveY * follow).toFixed(2) + "px) scale(" + scale.toFixed(4) + ")",
-          offset: 0.16 + 0.84 * p
-        });
-      }
-      badge.animate(diveFrames, {
-        duration: t(INTRO.through - INTRO.dive),
-        delay: t(INTRO.dive),
-        easing: "linear",
-        fill: "forwards"
-      });
-
-      // Through the ring: the last of the artwork melts into the badge's own
-      // navy, so the screen holds on solid colour before the pattern cuts in
-      // (no half-finished ring flashing past at the cut).
-      var mark = badge.querySelector("img");
-      if (mark) {
-        mark.animate([{ opacity: 1 }, { opacity: 0 }], {
-          duration: t(200),
-          delay: t(INTRO.through - 140),
-          easing: "ease-out",
-          fill: "forwards"
-        });
-      }
+      badge.animate([
+        { transform: "translate(0, 0) scale(1)" },
+        { transform: "translate(0, 0) scale(1.18)", offset: 0.22 },
+        { transform: "translate(" + diveX + "px, " + diveY + "px) scale(" + dive + ")" }
+      ], { duration: t(INTRO.shards - INTRO.dive), delay: t(INTRO.dive), easing: easeIn, fill: "forwards" });
 
       // 4. Hard cut to the chevron pattern (the screen is solid navy by now).
       stage.animate([{ visibility: "visible" }, { visibility: "hidden" }],
@@ -194,33 +160,16 @@
 
       // ...while the whole pattern slides sideways across the screen, the way
       // the reference film pans across its mark before cutting to the next shot.
-      // It settles a beat before the panels lift: finishing the pan while the
-      // lift starts made Chrome drop a third of a second of frames right on the
-      // reveal, which read as a cut at the end of the intro.
       shards.animate([
         { transform: "translateX(0)" },
         { transform: "translateX(-50%)" }
-      ], { duration: t(INTRO.lift - INTRO.pan - 400), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
+      ], { duration: t(INTRO.cut - INTRO.pan + 150), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
 
-      // 5. Hand-off: the panels on screen (the second half of the pattern
-      // after the pan) lift away left to right, uncovering the page beneath.
-      var lift = "cubic-bezier(0.76, 0, 0.24, 1)";
-      var half = columns.length / 2;
-      columns.forEach(function (col, i) {
-        var order = i >= half ? i - half : i;
-        col.animate([
-          { transform: "translateY(0)" },
-          { transform: "translateY(-101%)" }
-        ], {
-          duration: t(LIFT.duration),
-          delay: t(INTRO.lift + order * LIFT.stagger),
-          easing: lift,
-          fill: "forwards"
-        });
-      });
+      // 5. Cut to the page.
+      loader.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: t(INTRO.end - INTRO.cut), delay: t(INTRO.cut), easing: "ease-out", fill: "forwards" });
 
-      // The hero starts its own entrance as the first panel clears.
-      window.setTimeout(ready, t(INTRO.lift + 120));
+      window.setTimeout(ready, t(INTRO.cut - 150));
       window.setTimeout(finish, t(INTRO.end));
     }
   }
