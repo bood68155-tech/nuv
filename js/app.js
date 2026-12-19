@@ -194,11 +194,13 @@
 
       // ...while the whole pattern slides sideways across the screen, the way
       // the reference film pans across its mark before cutting to the next shot.
-      // It settles just as the panels start to lift.
+      // It settles a beat before the panels lift: finishing the pan while the
+      // lift starts made Chrome drop a third of a second of frames right on the
+      // reveal, which read as a cut at the end of the intro.
       shards.animate([
         { transform: "translateX(0)" },
         { transform: "translateX(-50%)" }
-      ], { duration: t(INTRO.lift - INTRO.pan + 80), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
+      ], { duration: t(INTRO.lift - INTRO.pan - 400), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
 
       // 5. Hand-off: the panels on screen (the second half of the pattern
       // after the pan) lift away left to right, uncovering the page beneath.
