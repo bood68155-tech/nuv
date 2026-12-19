@@ -32,8 +32,8 @@
     dive: 2100,      // camera dives through the ring of the mark
     shards: 2750,    // navy chevron pattern cuts in
     pan: 2750,       // the pattern slides sideways across the screen
-    cut: 4300,       // then cuts away to the page
-    end: 4550
+    cut: 4300,       // then the panels lift away, one after another
+    end: 5250        // the last panel is gone; the page is fully revealed
   };
 
   function initLoader() {
@@ -158,18 +158,27 @@
         }
       });
 
-      // ...while the whole pattern slides sideways across the screen, the way
-      // the reference film pans across its mark before cutting to the next shot.
+      // ...while the whole pattern slides sideways across the screen. It
+      // settles a beat before the panels lift: finishing the slide while the
+      // lift starts makes Chrome drop frames right on the reveal.
       shards.animate([
         { transform: "translateX(0)" },
         { transform: "translateX(-50%)" }
-      ], { duration: t(INTRO.cut - INTRO.pan + 150), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
+      ], { duration: t(INTRO.cut - INTRO.pan - 400), delay: t(INTRO.pan), easing: easeIO, fill: "forwards" });
 
-      // 5. Cut to the page.
-      loader.animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration: t(INTRO.end - INTRO.cut), delay: t(INTRO.cut), easing: "ease-out", fill: "forwards" });
+      // 5. The last move: the panels on screen (the second half of the
+      // pattern after the slide) lift away left to right, uncovering the page.
+      var lift = "cubic-bezier(0.76, 0, 0.24, 1)";
+      var half = columns.length / 2;
+      columns.forEach(function (col, i) {
+        var order = i >= half ? i - half : i;
+        col.animate([
+          { transform: "translateY(0)" },
+          { transform: "translateY(-101%)" }
+        ], { duration: t(650), delay: t(INTRO.cut + order * 75), easing: lift, fill: "forwards" });
+      });
 
-      window.setTimeout(ready, t(INTRO.cut - 150));
+      window.setTimeout(ready, t(INTRO.cut + 120));
       window.setTimeout(finish, t(INTRO.end));
     }
   }
